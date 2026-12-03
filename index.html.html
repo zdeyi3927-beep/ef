@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>រៀនភាសាចិនឥតគិតថ្លៃ | អត្ថបទ សម្លេង វីដេអូ និងហាត់សរសេរ</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Khmer, Noto Sans SC (Simplified), Noto Sans TC (Traditional) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Hanzi Writer Library (Open-Source Stroke Order & Handwriting Practice) -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            khmer: ['"Noto Sans Khmer"', 'sans-serif'],
+            sc: ['"Noto Sans SC"', '"Noto Sans Khmer"', 'sans-serif'],
+            tc: ['"Noto Sans TC"', '"Noto Sans Khmer"', 'sans-serif'],
+          },
+          colors: {
+            warmbg: '#FAF8F5',
+            crimson: {
+              600: '#B91C1C',
+              700: '#991B1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Khmer', sans-serif;
+      background-color: #FAF8F5;
+      color: #1F2937;
+    }
+
+    /* Font class dynamically applied to Chinese text */
+    .zh-text-sc {
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    .zh-text-tc {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    /* Prevent page scroll while drawing on mobile touchscreens */
+    #hanzi-writer-target {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Smooth Toast Animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER: Title, Subtitle, and Simplified / Traditional Toggle          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-700 to-red-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <span class="text-2xl font-bold zh-text-sc" id="brand-logo-char">汉</span>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-stone-900 leading-tight">
+            រៀនភាសាចិនឥតគិតថ្លៃ
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-500">
+            អត្ថបទ • សម្លេង • វីដេអូ • ហាត់សរសេរអក្សរ
+          </p>
+        </div>
+      </div>
+
+      <!-- Simplified / Traditional Toggle Switch -->
+      <div class="flex items-center justify-between md:justify-end gap-3">
+        <span class="text-xs font-medium text-stone-500 hidden sm:inline">របៀបអក្សរចិន៖</span>
+        <div class="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200 shadow-inner" role="group" aria-label="ប្តូររបៀបអក្សរចិន">
+          <button
+            id="btn-mode-sc"
+            type="button"
+            onclick="setScriptMode('sc')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-red-700 text-white shadow-sm"
+          >
+            អក្សរកាត់ (简体)
+          </button>
+          <button
+            id="btn-mode-tc"
+            type="button"
+            onclick="setScriptMode('tc')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-stone-900"
+          >
+            អក្សរពេញ (繁體)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- Lesson Selector Bar -->
+    <section aria-label="ជ្រើសរើសមេរៀន">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-500">
+          ជ្រើសរើសមេរៀន
+        </h2>
+        <span id="lesson-count-badge" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">
+          3 មេរៀន
+        </span>
+      </div>
+      <div id="lesson-selector" class="flex flex-wrap gap-2.5">
+        <!-- Dynamically populated by JS -->
+      </div>
+    </section>
+
+    <!-- Active Lesson Header Banner -->
+    <section class="bg-gradient-to-r from-red-700 via-red-700 to-indigo-800 rounded-3xl p-5 sm:p-7 text-white shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span id="lesson-level-tag" class="inline-block text-xs font-semibold bg-white/20 backdrop-blur px-3 py-1 rounded-full mb-2">
+            កម្រិតដំបូង (HSK 1)
+          </span>
+          <h2 id="lesson-title" class="text-xl sm:text-2xl font-bold leading-snug">
+            <!-- Lesson title -->
+          </h2>
+          <p id="lesson-description" class="text-sm sm:text-base text-red-100 mt-1">
+            <!-- Lesson description -->
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="#section-video" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-medium transition">
+            វីដេអូ
+          </a>
+          <a href="#section-vocab" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-medium transition">
+            ពាក្យថ្មី & សន្ទនា
+          </a>
+          <a href="#section-writing" class="px-3.5 py-2 rounded-xl bg-white text-red-700 hover:bg-red-50 text-xs sm:text-sm font-semibold shadow-sm transition">
+            ហាត់សរសេរអក្សរ
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION A: វីដេអូមេរៀន (Video & Audio Lesson)                        -->
+    <!-- =================================================================== -->
+    <section id="section-video" class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold text-sm">១</span>
+          <h3 class="text-lg font-bold text-stone-900">វីដេអូមេរៀន និងសម្លេង</h3>
+        </div>
+        <button
+          type="button"
+          onclick="speakFullDialogue()"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          ស្តាប់អត្ថបទទាំងមូល
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Responsive 16:9 YouTube Container -->
+        <div id="video-container" class="w-full rounded-2xl overflow-hidden bg-stone-900 aspect-video relative border border-stone-200">
+          <!-- Dynamically rendered iframe or guide card -->
+        </div>
+
+        <!-- Optional MP3 Audio Player (shown if lesson has audioUrl) -->
+        <div id="mp3-audio-wrapper" class="hidden bg-stone-50 rounded-2xl p-4 border border-stone-200">
+          <p class="text-xs font-semibold text-stone-600 mb-2">សម្លេងមេរៀន (MP3)៖</p>
+          <audio id="lesson-audio-player" controls class="w-full">
+            កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រការចាក់សម្លេងទេ។
+          </audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION B: ពាក្យថ្មី និង សន្ទនា (Vocabulary & Dialogue with Audio)    -->
+    <!-- =================================================================== -->
+    <section id="section-vocab" class="space-y-6">
+      <!-- Vocabulary Grid -->
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold text-sm">២</span>
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">ពាក្យថ្មី (Vocabulary)</h3>
+              <p class="text-xs text-stone-500">ចុចប៊ូតុងសម្លេងដើម្បីស្តាប់ ឬចុច «ហាត់សរសេរ» ដើម្បីរៀនគំនូសអក្សរ</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated vocabulary cards -->
+        </div>
+      </div>
+
+      <!-- Dialogue Section -->
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm">៣</span>
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">សន្ទនាខ្លី (Dialogue)</h3>
+              <p class="text-xs text-stone-500">ស្តាប់ការសន្ទនាប្រចាំថ្ងៃជាមួយការបកប្រែភាសាខ្មែរ</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="speakFullDialogue()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            ចាក់សន្ទនាទាំងអស់
+          </button>
+        </div>
+
+        <div id="dialogue-list" class="space-y-3">
+          <!-- Dynamically populated dialogue lines -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION C: ហាត់សរសេរអក្សរចិន (Hanzi Writer Interactive Practice)     -->
+    <!-- =================================================================== -->
+    <section id="section-writing" class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold text-sm">៤</span>
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">ហាត់សរសេរអក្សរចិន (លំដាប់គំនូស)</h3>
+          <p class="text-xs text-stone-500">ជ្រើសរើសតួអក្សរខាងក្រោម ឬវាយអក្សរចិនណាមួយដើម្បីមើលលំដាប់គំនូស និងហាត់សរសេរផ្ទាល់</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Character Picker & Custom Input -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Custom Character Input -->
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+            <label for="custom-char-input" class="block text-xs font-semibold text-stone-700 mb-2">
+              វាយ ឬបិទភ្ជាប់អក្សរចិនណាមួយដើម្បីហាត់សរសេរ៖
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="custom-char-input"
+                type="text"
+                maxlength="6"
+                placeholder="ឧទាហរណ៍៖ 爱 ឬ 學"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-base focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-600"
+              />
+              <button
+                type="button"
+                onclick="loadCustomCharacters()"
+                class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-sm font-medium transition shrink-0"
+              >
+                បង្ហាញ
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Word / Lesson Character Pills -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-stone-600">តួអក្សរក្នុងមេរៀននេះ៖</span>
+              <span id="active-word-label" class="text-xs text-indigo-700 font-medium"></span>
+            </div>
+            <div id="char-pills" class="flex flex-wrap gap-2">
+              <!-- Dynamically populated character pills -->
+            </div>
+          </div>
+
+          <!-- Current Character Info Card -->
+          <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-indigo-600 font-medium">តួអក្សរកំពុងហាត់សរសេរ</p>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="current-char-display" class="text-3xl font-bold text-stone-900 zh-text-sc">你</span>
+                <span id="current-char-mode-badge" class="text-xs bg-white px-2 py-0.5 rounded-md border border-indigo-200 text-indigo-700 font-medium">简体</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="speakText(state.currentChar, 0.85)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              ស្តាប់សម្លេងអាន
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Tianzige Writing Box + Controls -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+          <!-- Status Message Bar -->
+          <div id="writer-status" class="w-full max-w-md mb-3 px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-center text-sm font-medium min-h-[42px] flex items-center justify-center transition-colors">
+            ចុច «មើលលំដាប់គំនូស» ឬ «ហាត់សរសេរផ្ទាល់» ដើម្បីចាប់ផ្តើម
+          </div>
+
+          <!-- Tianzige (田字格) Writing Square -->
+          <div class="relative w-[260px] h-[260px] sm:w-[280px] sm:h-[280px] bg-white rounded-2xl border-2 border-red-700/70 shadow-md overflow-hidden">
+            <!-- SVG Tianzige Grid Background -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <!-- Diagonals -->
+              <line x1="0" y1="0" x2="100" y2="100" stroke="#FECACA" stroke-width="0.6" stroke-dasharray="2.5,2.5" />
+              <line x1="100" y1="0" x2="0" y2="100" stroke="#FECACA" stroke-width="0.6" stroke-dasharray="2.5,2.5" />
+              <!-- Crosshairs -->
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#FCA5A5" stroke-width="0.8" stroke-dasharray="3,2" />
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#FCA5A5" stroke-width="0.8" stroke-dasharray="3,2" />
+            </svg>
+            <!-- Hanzi Writer Mount Point -->
+            <div id="hanzi-writer-target" class="relative z-10 w-full h-full flex items-center justify-center"></div>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="w-full max-w-md mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onclick="animateCharacter()"
+              class="px-3.5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+            >
+              មើលលំដាប់គំនូស
+            </button>
+            <button
+              type="button"
+              onclick="startQuizMode()"
+              class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+            >
+              ហាត់សរសេរផ្ទាល់
+            </button>
+            <button
+              type="button"
+              id="btn-toggle-outline"
+              onclick="toggleOutline()"
+              class="col-span-2 sm:col-span-1 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs sm:text-sm font-semibold transition active:scale-95"
+            >
+              បិទគំរូអក្សរ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="mt-12 border-t border-stone-200 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs sm:text-sm text-stone-500 space-y-1">
+      <p class="font-medium text-stone-700">រៀនភាសាចិនឥតគិតថ្លៃ — បង្កើតឡើងសម្រាប់បង្ហោះលើ GitHub Pages (១០០% ឥតគិតថ្លៃ)</p>
+      <p>ប្រើប្រាស់បច្ចេកវិទ្យា Web Speech API និង Hanzi Writer (Open Source)</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: Easy-to-Edit Lesson Data & App Logic                      -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =======================================================================
+     * ផ្នែកទិន្នន័យមេរៀន (LESSONS DATA) — ងាយស្រួលកែប្រែ និងបន្ថែមមេរៀនថ្មី
+     * =======================================================================
+     * របៀបបន្ថែមមេរៀនថ្មី៖
+     * ១. ចម្លង (Copy) ប្លុកមេរៀនមួយ { id: ..., title: ..., ... } ដាក់ខាងក្រោម។
+     * ២. youtubeId: ដាក់លេខកូដវីដេអូ YouTube (ឧ. បើតំណ https://youtu.be/ABC12345 នោះ youtubeId គឺ "ABC12345")។
+     *    បើទុកទទេ "" វានឹងបង្ហាញប្រអប់ណែនាំរបៀបដាក់វីដេអូ។
+     * ៣. audioUrl: (ស្រេចចិត្ត) ដាក់តំណឯកសារ MP3 ពី Google Drive ឬ Internet Archive បើអ្នកថតសម្លេងផ្ទាល់។
+     * ៤. vocab: បន្ថែមពាក្យថ្មីដោយដាក់ sc (អក្សរកាត់), tc (អក្សរពេញ), pinyin, និង khmer (បកប្រែខ្មែរ)។
+     * ៥. dialogue: បន្ថែមឃ្លាសន្ទនាដោយដាក់ speaker, sc, tc, pinyin, និង khmer។
+     * ======================================================================= */
+    const LESSONS = [
+      {
+        id: 1,
+        level: "កម្រិតដំបូង (HSK 1)",
+        title: "មេរៀនទី ១៖ ការសួរសុខទុក្ខ",
+        description: "រៀនពាក្យសួរសុខទុក្ខ អរគុណ សុំទោស និងការលាគ្នាជាមូលដ្ឋាន។",
+        youtubeId: "", // ឧទាហរណ៍៖ "dQw4w9WgXcQ" — ដាក់ YouTube Video ID របស់អ្នកនៅទីនេះ
+        audioUrl: "",  // ឧទាហរណ៍៖ "https://archive.org/download/.../lesson1.mp3"
+        vocab: [
+          { sc: "你好", tc: "你好", pinyin: "nǐ hǎo", khmer: "សួស្តី" },
+          { sc: "谢谢", tc: "謝謝", pinyin: "xiè xie", khmer: "អរគុណ" },
+          { sc: "再见", tc: "再見", pinyin: "zài jiàn", khmer: "លាហើយ / ជួបគ្នាពេលក្រោយ" },
+          { sc: "对不起", tc: "對不起", pinyin: "duì bu qǐ", khmer: "សុំទោស" },
+          { sc: "没关系", tc: "沒關係", pinyin: "méi guān xi", khmer: "មិនអីទេ" }
+        ],
+        dialogue: [
+          { speaker: "A", sc: "你好！", tc: "你好！", pinyin: "Nǐ hǎo!", khmer: "សួស្តី!" },
+          { speaker: "B", sc: "你好！谢谢你。", tc: "你好！謝謝你。", pinyin: "Nǐ hǎo! Xièxie nǐ.", khmer: "សួស្តី! អរគុណអ្នក។" },
+          { speaker: "A", sc: "对不起！", tc: "對不起！", pinyin: "Duìbuqǐ!", khmer: "សុំទោស!" },
+          { speaker: "B", sc: "没关系。再见！", tc: "沒關係。再見！", pinyin: "Méi guānxi. Zàijiàn!", khmer: "មិនអីទេ។ លាហើយ!" }
+        ]
+      },
+      {
+        id: 2,
+        level: "កម្រិតដំបូង (HSK 1)",
+        title: "មេរៀនទី ២៖ គ្រួសារ និងមនុស្ស",
+        description: "ស្គាល់ពាក្យហៅសមាជិកគ្រួសារ គ្រូបង្រៀន សិស្ស និងមិត្តភក្តិ។",
+        youtubeId: "",
+        audioUrl: "",
+        vocab: [
+          { sc: "爸爸", tc: "爸爸", pinyin: "bà ba", khmer: "ប៉ា / ឪពុក" },
+          { sc: "妈妈", tc: "媽媽", pinyin: "mā ma", khmer: "ម៉ាក់ / ម្តាយ" },
+          { sc: "老师", tc: "老師", pinyin: "lǎo shī", khmer: "គ្រូបង្រៀន" },
+          { sc: "学生", tc: "學生", pinyin: "xué sheng", khmer: "សិស្ស / និស្សិត" },
+          { sc: "朋友", tc: "朋友", pinyin: "péng you", khmer: "មិត្តភក្តិ" }
+        ],
+        dialogue: [
+          { speaker: "A", sc: "老师，你好！", tc: "老師，你好！", pinyin: "Lǎoshī, nǐ hǎo!", khmer: "ជម្រាបសួរលោកគ្រូ/អ្នកគ្រូ!" },
+          { speaker: "B", sc: "你好！你是学生吗？", tc: "你好！你是學生嗎？", pinyin: "Nǐ hǎo! Nǐ shì xuésheng ma?", khmer: "សួស្តី! តើអ្នកជាសិស្សមែនទេ?" },
+          { speaker: "A", sc: "我是学生，他是我的朋友。", tc: "我是學生，他是我的朋友。", pinyin: "Wǒ shì xuésheng, tā shì wǒ de péngyou.", khmer: "ខ្ញុំជាសិស្ស ហើយគាត់ជាមិត្តភក្តិរបស់ខ្ញុំ។" },
+          { speaker: "B", sc: "我爸爸和妈妈都是老师。", tc: "我爸爸和媽媽都是老師。", pinyin: "Wǒ bàba hé māma dōu shì lǎoshī.", khmer: "ប៉ា និងម៉ាក់របស់ខ្ញុំសុទ្ធតែជាគ្រូបង្រៀន។" }
+        ]
+      },
+      {
+        id: 3,
+        level: "កម្រិតដំបូង (HSK 1)",
+        title: "មេរៀនទី ៣៖ ការប្រើប្រាស់ប្រចាំថ្ងៃ",
+        description: "រៀនកិរិយាសព្ទសំខាន់ៗដូចជា រៀន ចូលចិត្ត ផឹកទឹក និងញ៉ាំបាយ។",
+        youtubeId: "",
+        audioUrl: "",
+        vocab: [
+          { sc: "学习", tc: "學習", pinyin: "xué xí", khmer: "រៀន / សិក្សា" },
+          { sc: "汉语", tc: "漢語", pinyin: "hàn yǔ", khmer: "ភាសាចិន" },
+          { sc: "喜欢", tc: "喜歡", pinyin: "xǐ huan", khmer: "ចូលចិត្ត" },
+          { sc: "喝水", tc: "喝水", pinyin: "hē shuǐ", khmer: "ផឹកទឹក" },
+          { sc: "吃饭", tc: "吃飯", pinyin: "chī fàn", khmer: "ញ៉ាំបាយ" }
+        ],
+        dialogue: [
+          { speaker: "A", sc: "你喜欢学习汉语吗？", tc: "你喜歡學習漢語嗎？", pinyin: "Nǐ xǐhuan xuéxí Hànyǔ ma?", khmer: "តើអ្នកចូលចិត្តរៀនភាសាចិនទេ?" },
+          { speaker: "B", sc: "我很喜欢学习汉语！", tc: "我很喜歡學習漢語！", pinyin: "Wǒ hěn xǐhuan xuéxí Hànyǔ!", khmer: "ខ្ញុំចូលចិត្តរៀនភាសាចិនណាស់!" },
+          { speaker: "A", sc: "我们去吃饭吧。", tc: "我們去吃飯吧。", pinyin: "Wǒmen qù chīfàn ba.", khmer: "ពួកយើងទៅញ៉ាំបាយទៅ។" },
+          { speaker: "B", sc: "好的，我想喝水。", tc: "好的，我想喝水。", pinyin: "Hǎo de, wǒ xiǎng hē shuǐ.", khmer: "បាន ខ្ញុំចង់ផឹកទឹក។" }
+        ]
+      }
+    ];
+
+    /* =======================================================================
+     * APPLICATION STATE
+     * ======================================================================= */
+    const state = {
+      scriptMode: 'sc',       // 'sc' (Simplified) or 'tc' (Traditional)
+      currentLessonIndex: 0,  // Index in LESSONS array
+      currentChar: '你',      // Active character in Hanzi Writer
+      activeWordIndex: 0,     // Active vocab index for syncing SC/TC character
+      activeCharPos: 0,       // Character position within the active word
+      isCustomChar: false,    // True if user typed a custom character
+      showOutline: true,      // Hanzi Writer outline visibility
+      writerInstance: null,   // HanziWriter object
+      zhVoiceWarned: false    // Prevent spamming missing-voice toast
+    };
+
+    /* =======================================================================
+     * INITIALIZATION
+     * ======================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLessonSelector();
+      loadLesson(0);
+
+      // Allow pressing Enter in custom character input
+      const customInput = document.getElementById('custom-char-input');
+      customInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          loadCustomCharacters();
+        }
+      });
+
+      // Preload voices for Web Speech API
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+
+    /* =======================================================================
+     * TOAST NOTIFICATION HELPER (No alert() used)
+     * ======================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        info: 'bg-stone-900 text-white border-stone-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500'
+      };
+
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /* =======================================================================
+     * SIMPLIFIED / TRADITIONAL MODE TOGGLE
+     * ======================================================================= */
+    function setScriptMode(mode) {
+      if (state.scriptMode === mode) return;
+      state.scriptMode = mode;
+
+      // Update toggle button styles
+      const btnSc = document.getElementById('btn-mode-sc');
+      const btnTc = document.getElementById('btn-mode-tc');
+      const logoChar = document.getElementById('brand-logo-char');
+
+      if (mode === 'sc') {
+        btnSc.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-red-700 text-white shadow-sm';
+        btnTc.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-stone-900';
+        logoChar.textContent = '汉';
+        logoChar.className = 'text-2xl font-bold zh-text-sc';
+      } else {
+        btnTc.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-red-700 text-white shadow-sm';
+        btnSc.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-stone-900';
+        logoChar.textContent = '漢';
+        logoChar.className = 'text-2xl font-bold zh-text-tc';
+      }
+
+      // Re-render current lesson content
+      const lesson = LESSONS[state.currentLessonIndex];
+      renderVocab(lesson);
+      renderDialogue(lesson);
+      renderCharPills(lesson);
+
+      // Sync Hanzi Writer character to matching Simplified/Traditional version
+      if (!state.isCustomChar && lesson.vocab[state.activeWordIndex]) {
+        const wordText = lesson.vocab[state.activeWordIndex][state.scriptMode];
+        const syncedChar = wordText[state.activeCharPos] || wordText[0];
+        initHanziWriter(syncedChar);
+      } else {
+        initHanziWriter(state.currentChar);
+      }
+    }
+
+    function getZhFontClass() {
+      return state.scriptMode === 'sc' ? 'zh-text-sc' : 'zh-text-tc';
+    }
+
+    /* =======================================================================
+     * RENDER LESSON SELECTOR & LOAD LESSON
+     * ======================================================================= */
+    function renderLessonSelector() {
+      const container = document.getElementById('lesson-selector');
+      document.getElementById('lesson-count-badge').textContent = `${LESSONS.length} មេរៀន`;
+
+      container.innerHTML = LESSONS.map((lesson, idx) => {
+        const isActive = idx === state.currentLessonIndex;
+        return `
+          <button
+            type="button"
+            onclick="loadLesson(${idx})"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all border ${
+              isActive
+                ? 'bg-red-700 text-white border-red-700 shadow-md'
+                : 'bg-white text-stone-700 border-stone-200 hover:border-red-300 hover:bg-red-50/50'
+            }"
+          >
+            ${lesson.title}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadLesson(index) {
+      state.currentLessonIndex = index;
+      state.activeWordIndex = 0;
+      state.activeCharPos = 0;
+      state.isCustomChar = false;
+
+      const lesson = LESSONS[index];
+
+      // Update selector buttons
+      renderLessonSelector();
+
+      // Update Banner
+      document.getElementById('lesson-level-tag').textContent = lesson.level;
+      document.getElementById('lesson-title').textContent = lesson.title;
+      document.getElementById('lesson-description').textContent = lesson.description;
+
+      // Render Sections
+      renderVideoSection(lesson);
+      renderVocab(lesson);
+      renderDialogue(lesson);
+      renderCharPills(lesson);
+
+      // Load first character of the lesson into Hanzi Writer
+      const firstWord = lesson.vocab[0];
+      if (firstWord) {
+        const firstChar = firstWord[state.scriptMode][0];
+        document.getElementById('active-word-label').textContent = `ពាក្យ៖ ${firstWord[state.scriptMode]} (${firstWord.khmer})`;
+        initHanziWriter(firstChar);
+      }
+    }
+
+    /* =======================================================================
+     * SECTION A: VIDEO & OPTIONAL MP3 AUDIO
+     * ======================================================================= */
+    function renderVideoSection(lesson, overrideYoutubeId = null) {
+      const container = document.getElementById('video-container');
+      const ytId = overrideYoutubeId !== null ? overrideYoutubeId : (lesson.youtubeId || '').trim();
+
+      if (ytId) {
+        container.innerHTML = `
+          <iframe
+            class="w-full h-full"
+            src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0"
+            title="${lesson.title}"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else {
+        // Neat guide card when youtubeId is empty
+        container.innerHTML = `
+          <div class="w-full h-full bg-gradient-to-br from-stone-800 to-stone-900 text-white flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-red-600/20 border border-red-500/40 text-red-400 flex items-center justify-center mb-3">
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <h4 class="text-base sm:text-lg font-bold mb-1">មិនទាន់បានដាក់វីដេអូ YouTube សម្រាប់មេរៀននេះទេ</h4>
+            <p class="text-xs sm:text-sm text-stone-300 max-w-md mb-4">
+              ដើម្បីដាក់វីដេអូ សូមបើកឯកសារ <code class="bg-white/10 px-1.5 py-0.5 rounded text-red-300">index.html</code> ហើយបំពេញ <code class="bg-white/10 px-1.5 py-0.5 rounded text-red-300">youtubeId</code> ក្នុងបញ្ជី <code class="bg-white/10 px-1.5 py-0.5 rounded text-red-300">LESSONS</code> ឬសាកល្បងបិទភ្ជាប់ YouTube ID ខាងក្រោម៖
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2 w-full max-w-md">
+              <input
+                id="quick-yt-input"
+                type="text"
+                placeholder="ឧទាហរណ៍៖ លេខកូដ YouTube ID (១១ តួអក្សរ)"
+                class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-stone-400 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              />
+              <button
+                type="button"
+                onclick="previewQuickYoutube()"
+                class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition shrink-0"
+              >
+                សាកល្បងចាក់
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Optional MP3 Audio bar
+      const mp3Wrapper = document.getElementById('mp3-audio-wrapper');
+      const audioPlayer = document.getElementById('lesson-audio-player');
+      if (lesson.audioUrl && lesson.audioUrl.trim() !== '') {
+        audioPlayer.src = lesson.audioUrl.trim();
+        mp3Wrapper.classList.remove('hidden');
+      } else {
+        audioPlayer.removeAttribute('src');
+        mp3Wrapper.classList.add('hidden');
+      }
+    }
+
+    function previewQuickYoutube() {
+      const input = document.getElementById('quick-yt-input');
+      if (!input) return;
+      let val = input.value.trim();
+      if (!val) {
+        showToast('សូមបញ្ចូល YouTube Video ID ឬតំណ YouTube', 'warning');
+        return;
+      }
+      // Extract ID if user pasted a full YouTube URL
+      const match = val.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      const ytId = match ? match[1] : val;
+      renderVideoSection(LESSONS[state.currentLessonIndex], ytId);
+    }
+
+    /* =======================================================================
+     * SECTION B: VOCABULARY & DIALOGUE RENDERING
+     * ======================================================================= */
+    function renderVocab(lesson) {
+      const grid = document.getElementById('vocab-grid');
+      const fontClass = getZhFontClass();
+
+      grid.innerHTML = lesson.vocab.map((item, idx) => {
+        const text = item[state.scriptMode];
+        return `
+          <div class="group bg-stone-50 hover:bg-white rounded-2xl p-4 border border-stone-200 hover:border-red-200 hover:shadow-md transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-3xl font-bold text-stone-900 ${fontClass} tracking-wide">
+                  ${text}
+                </div>
+                <span class="text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-lg border border-red-100">
+                  ${item.pinyin}
+                </span>
+              </div>
+              <p class="mt-2 text-sm sm:text-base font-medium text-stone-700">
+                ${item.khmer}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-stone-200/70">
+              <button
+                type="button"
+                onclick="speakText('${text}', 0.95)"
+                class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-stone-200 hover:border-indigo-200 text-xs font-semibold transition active:scale-95"
+                title="ស្តាប់ល្បឿនធម្មតា"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                ធម្មតា
+              </button>
+
+              <button
+                type="button"
+                onclick="speakText('${text}', 0.55)"
+                class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-stone-200 hover:border-amber-200 text-xs font-semibold transition active:scale-95"
+                title="ស្តាប់ល្បឿនយឺត"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                យឺត
+              </button>
+
+              <button
+                type="button"
+                onclick="practiceWord(${idx})"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                ហាត់សរសេរ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDialogue(lesson) {
+      const list = document.getElementById('dialogue-list');
+      const fontClass = getZhFontClass();
+
+      list.innerHTML = lesson.dialogue.map((line) => {
+        const text = line[state.scriptMode];
+        const isSpeakerA = line.speaker === 'A';
+        return `
+          <div class="flex items-start gap-3 sm:gap-4 p-4 rounded-2xl border ${
+            isSpeakerA ? 'bg-stone-50 border-stone-200' : 'bg-indigo-50/40 border-indigo-100'
+          }">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
+              isSpeakerA ? 'bg-red-700 text-white' : 'bg-indigo-600 text-white'
+            }">
+              ${line.speaker}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-lg sm:text-xl font-bold text-stone-900 ${fontClass} leading-snug">
+                ${text}
+              </p>
+              <p class="text-xs sm:text-sm text-red-700 font-medium mt-0.5">
+                ${line.pinyin}
+              </p>
+              <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                ${line.khmer}
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="speakText('${text.replace(/'/g, "\\'")}', 0.9)"
+              class="p-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-stone-200 shadow-sm transition shrink-0 active:scale-95"
+              aria-label="ស្តាប់ឃ្លានេះ"
+              title="ស្តាប់ឃ្លានេះ"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =======================================================================
+     * WEB SPEECH API (CHINESE AUDIO PLAYBACK)
+     * ======================================================================= */
+    function speakText(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast('កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រមុខងារអានសម្លេងទេ។', 'warning');
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = state.scriptMode === 'tc' ? 'zh-TW' : 'zh-CN';
+        utterance.rate = rate;
+
+        // Check if a Chinese voice is available
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length > 0) {
+          const zhVoice =
+            voices.find(v => v.lang.toLowerCase().startsWith(state.scriptMode === 'tc' ? 'zh-tw' : 'zh-cn')) ||
+            voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+
+          if (zhVoice) {
+            utterance.voice = zhVoice;
+          } else if (!state.zhVoiceWarned) {
+            state.zhVoiceWarned = true;
+            showToast('ឧបករណ៍អ្នកប្រហែលជាមិនទាន់មានសម្លេងភាសាចិន (Chinese TTS) ទេ។ សូមសាកប្រើ Chrome ឬ Edge។', 'warning');
+          }
+        }
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.error('Speech error:', err);
+        showToast('មិនអាចចាក់សម្លេងបានទេ។ សូមព្យាយាមម្តងទៀត។', 'warning');
+      }
+    }
+
+    function speakFullDialogue() {
+      const lesson = LESSONS[state.currentLessonIndex];
+      const fullText = lesson.dialogue.map(line => line[state.scriptMode]).join(' ');
+      speakText(fullText, 0.88);
+      showToast('កំពុងអានអត្ថបទសន្ទនាទាំងមូល...', 'info');
+    }
+
+    /* =======================================================================
+     * SECTION C: HANZI WRITER (STROKE ORDER & HANDWRITING QUIZ)
+     * ======================================================================= */
+    function renderCharPills(lesson) {
+      const container = document.getElementById('char-pills');
+      const fontClass = getZhFontClass();
+
+      // Collect all characters from the current lesson's vocabulary
+      const pillsHtml = [];
+      lesson.vocab.forEach((word, wIdx) => {
+        const chars = Array.from(word[state.scriptMode]);
+        chars.forEach((ch, cIdx) => {
+          const isSelected = !state.isCustomChar && state.activeWordIndex === wIdx && state.activeCharPos === cIdx;
+          pillsHtml.push(`
+            <button
+              type="button"
+              onclick="selectLessonChar(${wIdx}, ${cIdx})"
+              class="w-11 h-11 rounded-xl text-xl font-bold ${fontClass} flex items-center justify-center border transition-all ${
+                isSelected
+                  ? 'bg-red-700 text-white border-red-700 shadow-md scale-105'
+                  : 'bg-stone-50 text-stone-800 border-stone-200 hover:border-red-300 hover:bg-red-50'
+              }"
+            >
+              ${ch}
+            </button>
+          `);
+        });
+      });
+
+      container.innerHTML = pillsHtml.join('');
+    }
+
+    function selectLessonChar(wordIdx, charPos) {
+      const lesson = LESSONS[state.currentLessonIndex];
+      const word = lesson.vocab[wordIdx];
+      if (!word) return;
+
+      state.isCustomChar = false;
+      state.activeWordIndex = wordIdx;
+      state.activeCharPos = charPos;
+
+      const ch = word[state.scriptMode][charPos];
+      document.getElementById('active-word-label').textContent = `ពាក្យ៖ ${word[state.scriptMode]} (${word.khmer})`;
+
+      renderCharPills(lesson);
+      initHanziWriter(ch);
+    }
+
+    function practiceWord(wordIdx) {
+      selectLessonChar(wordIdx, 0);
+      const section = document.getElementById('section-writing');
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function loadCustomCharacters() {
+      const input = document.getElementById('custom-char-input');
+      const raw = input.value.trim();
+      // Extract only Chinese characters
+      const chineseChars = raw.match(/[\u4e00-\u9fff]/g);
+
+      if (!chineseChars || chineseChars.length === 0) {
+        showToast('សូមបញ្ចូលតួអក្សរចិន (ឧទាហរណ៍៖ 爱 ឬ 學)', 'warning');
+        return;
+      }
+
+      state.isCustomChar = true;
+      document.getElementById('active-word-label').textContent = `អក្សរផ្ទាល់ខ្លួន៖ ${chineseChars.join('')}`;
+      renderCharPills(LESSONS[state.currentLessonIndex]);
+      initHanziWriter(chineseChars[0]);
+    }
+
+    function setWriterStatus(text, style = 'neutral') {
+      const el = document.getElementById('writer-status');
+      const styles = {
+        neutral: 'bg-stone-100 text-stone-700',
+        success: 'bg-emerald-100 text-emerald-800',
+        error: 'bg-red-100 text-red-800',
+        active: 'bg-indigo-100 text-indigo-800'
+      };
+      el.className = `w-full max-w-md mb-3 px-4 py-2.5 rounded-xl text-center text-sm font-medium min-h-[42px] flex items-center justify-center transition-colors ${styles[style] || styles.neutral}`;
+      el.textContent = text;
+    }
+
+    function initHanziWriter(character) {
+      state.currentChar = character;
+
+      // Update current character display
+      const displayEl = document.getElementById('current-char-display');
+      const modeBadge = document.getElementById('current-char-mode-badge');
+      displayEl.textContent = character;
+      displayEl.className = `text-3xl font-bold text-stone-900 ${getZhFontClass()}`;
+      modeBadge.textContent = state.scriptMode === 'sc' ? '简体' : '繁體';
+
+      // Clear previous SVG instance
+      const target = document.getElementById('hanzi-writer-target');
+      target.innerHTML = '';
+
+      if (typeof HanziWriter === 'undefined') {
+        setWriterStatus('មិនអាចផ្ទុកកម្មវិធី Hanzi Writer បានទេ សូមពិនិត្យអ៊ីនធឺណិត។', 'error');
+        return;
+      }
+
+      const size = window.innerWidth < 640 ? 250 : 270;
+
+      try {
+        state.writerInstance = HanziWriter.create('hanzi-writer-target', character, {
+          width: size,
+          height: size,
+          padding: 16,
+          showOutline: state.showOutline,
+          strokeAnimationSpeed: 1,
+          delayBetweenStrokes: 220,
+          strokeColor: '#1F2937',
+          radicalColor: '#B91C1C',
+          outlineColor: '#D6D3D1',
+          drawingColor: '#4338CA',
+          drawingWidth: 18,
+          showHintAfterMisses: 2,
+          onLoadCharDataError: () => {
+            setWriterStatus(`មិនមានទិន្នន័យគំនូសសម្រាប់តួអក្សរ «${character}» ទេ`, 'error');
+          }
+        });
+
+        setWriterStatus(`ត្រៀមរួចរាល់សម្រាប់តួអក្សរ «${character}» — ចុចមើលគំនូស ឬហាត់សរសេរ`, 'neutral');
+      } catch (err) {
+        console.error('HanziWriter error:', err);
+        setWriterStatus('មានបញ្ហាក្នុងការបង្ហាញតួអក្សរនេះ។', 'error');
+      }
+    }
+
+    function animateCharacter() {
+      if (!state.writerInstance) return;
+      setWriterStatus(`កំពុងបង្ហាញលំដាប់គំនូសអក្សរ «${state.currentChar}»...`, 'active');
+      state.writerInstance.animateCharacter({
+        onComplete: () => {
+          setWriterStatus('បង្ហាញលំដាប់គំនូសរួចរាល់! សាកល្បងចុច «ហាត់សរសេរផ្ទាល់»', 'neutral');
+        }
+      });
+    }
+
+    function startQuizMode() {
+      if (!state.writerInstance) return;
+      setWriterStatus(`សូមប្រើដៃ ឬ Mouse គូសសរសេរអក្សរ «${state.currentChar}» ក្នុងប្រអប់`, 'active');
+
+      state.writerInstance.quiz({
+        onMistake: () => {
+          setWriterStatus('សាកម្តងទៀត តាមលំដាប់គំនូស!', 'error');
+        },
+        onCorrectStroke: (strokeData) => {
+          const remaining = strokeData.strokesRemaining;
+          if (remaining > 0) {
+            setWriterStatus(`ត្រូវហើយ! នៅសល់ ${remaining} គំនូសទៀត`, 'active');
+          }
+        },
+        onComplete: (summaryData) => {
+          setWriterStatus(`ល្អណាស់! សរសេរត្រូវហើយ! (ខុស ${summaryData.totalMistakes} ដង)`, 'success');
+          speakText(state.currentChar, 0.85);
+        }
+      });
+    }
+
+    function toggleOutline() {
+      if (!state.writerInstance) return;
+      state.showOutline = !state.showOutline;
+      const btn = document.getElementById('btn-toggle-outline');
+
+      if (state.showOutline) {
+        state.writerInstance.showOutline();
+        btn.textContent = 'បិទគំរូអក្សរ';
+      } else {
+        state.writerInstance.hideOutline();
+        btn.textContent = 'បើកគំរូអក្សរ';
+      }
+    }
+  </script>
+</body>
+</html>
